@@ -16,9 +16,10 @@ if (string.IsNullOrEmpty(prompt))
     throw new Exception("Prompt must not be empty");
 }
 
-var apiKey = Environment.GetEnvironmentVariable("OPENROUTER_API_KEY") ?? "ollama";
-var baseUrl = Environment.GetEnvironmentVariable("OPENROUTER_BASE_URL") ?? "http://localhost:11434/v1";
-var modelName = Environment.GetEnvironmentVariable("OPENROUTER_MODEL_NAME") ?? "lfm2.5-thinking";
+var apiKey = Environment.GetEnvironmentVariable("OPENROUTER_API_KEY");
+var baseUrl = Environment.GetEnvironmentVariable("OPENROUTER_BASE_URL") ?? "https://openrouter.ai/api/v1";
+var modelName = Environment.GetEnvironmentVariable("OPENROUTER_MODEL_NAME") ?? "anthropic/claude-haiku-4.5";
+
 if (string.IsNullOrEmpty(apiKey))
 {
     throw new Exception("OPENROUTER_API_KEY is not set");
