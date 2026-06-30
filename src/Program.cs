@@ -1,6 +1,8 @@
 using OpenAI;
 using OpenAI.Chat;
 using System.ClientModel;
+using System.Text.Json;
+using CodeCrafters.ClaudeCode.Functions;
 
 DotNetEnv.Env.Load();
 
@@ -29,22 +31,7 @@ var options = new ChatCompletionOptions
 {
     Tools =
     {
-        ChatTool.CreateFunctionTool(
-            functionName: "Read",
-            functionDescription: "Read and return the contents of a file",
-            functionParameters: BinaryData.FromString("""
-                                                      {
-                                                        "type": "object",
-                                                        "properties": {
-                                                          "file_path": {
-                                                            "type": "string",
-                                                            "description": "The path to the file to read"
-                                                          }
-                                                        },
-                                                        "required": ["file_path"]
-                                                      }
-                                                      """)
-            )
+        ReadFileFunction.CreateToolDefinition()
     }
 };
 
@@ -66,4 +53,24 @@ if (response.Content == null || response.Content.Count == 0)
 // You can use print statements as follows for debugging, they'll be visible when running tests.
 Console.Error.WriteLine("Logs from your program will appear here!");
 
-Console.WriteLine(response.Content[0].Text);
+var toolCalls = response.ToolCalls;
+
+if (toolCalls.Count == 0)
+{
+     Console.WriteLine(response.Content[0].Text);
+     return;
+}
+
+
+foreach (var toolCall in toolCalls)
+{
+    var functionArgs = toolCall.FunctionArguments.ToString();
+
+    switch (toolCall.FunctionName)
+    {
+        case ReadFileFunction.FnName:
+           var output =ReadFileFunction.Execute(functionArgs);
+           Console.WriteLine(output);
+           break;
+    }
+}
