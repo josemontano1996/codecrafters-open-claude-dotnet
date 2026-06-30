@@ -56,6 +56,15 @@ while (true)
     
     chatHistory.Add(new AssistantChatMessage(response));
     
+    if (response.FinishReason == ChatFinishReason.Stop)
+    {
+        if (response.Content != null && response.Content.Count > 0)
+        {
+            Console.WriteLine(response.Content[0].Text);
+        }
+        break;
+    }
+    
     if (response.ToolCalls.Count > 0)
     {
         var toolCalls = response.ToolCalls;
