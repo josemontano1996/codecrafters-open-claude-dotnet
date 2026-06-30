@@ -1,34 +1,31 @@
-[![progress-banner](https://backend.codecrafters.io/progress/claude-code/863c5c58-98bb-4cb7-b313-097b209742ff)](https://app.codecrafters.io/users/josemontano1996?r=2qF)
+# AI Coding Assistant (C#)
 
-This is a starting point for C# solutions to the
-["Build Your own Claude Code" Challenge](https://codecrafters.io/challenges/claude-code).
+This project is a mini custom implementation of an AI-powered autonomous coding agent developed as part of the "Build Your Own Claude Code" challenge in order to learn how tool calling and agent loops work. It demonstrates the ability to architect an agentic loop, handle complex tool-calling workflows, and integrate LLMs into local development environments using C#.
 
-Claude Code is an AI coding assistant that uses Large Language Models (LLMs) to
-understand code and perform actions through tool calls. In this challenge,
-you'll build your own Claude Code from scratch by implementing an LLM-powered
-coding assistant.
 
-Along the way you'll learn about HTTP RESTful APIs, OpenAI-compatible tool
-calling, agent loop, and how to integrate multiple tools into an AI assistant.
+# 🚀 Technical Highlights
+This project showcases my ability to work with modern AI development paradigms:
 
-**Note**: If you're viewing this repo on GitHub, head over to
-[codecrafters.io](https://codecrafters.io) to try the challenge.
+Agentic Orchestration: Built a robust agent loop that manages the state between LLM reasoning and real-world tool execution.
 
-# Passing the first stage
+Tool Calling & Function Orchestration: Implemented and mapped specialized tools for the LLM, allowing it to interact with the file system and perform developer-focused actions.
 
-The entry point for your `claude-code` implementation is in `src/Program.cs`.
-Study and uncomment the relevant code, and submit to pass the first stage:
+API Design: Integrated OpenAI-compatible RESTful endpoints to facilitate seamless communication between the C# application and the language model.
 
-```sh
-codecrafters submit
-```
+Robust C# Implementation: Utilized modern .NET patterns to handle asynchronous streaming, JSON parsing, and process management.
 
-# Stage 2 & beyond
+# 🛠 Tech Stack
+Language: C# (.NET 10)
 
-Note: This section is for stages 2 and beyond.
+Concepts: Large Language Models (LLMs), Tool Calling, Agentic Loops, RESTful APIs, System Programming.
 
-1. Ensure you have `dotnet (10.0)` installed locally.
-2. Run `./your_program.sh` to run your program, which is implemented in
-   `src/Program.cs`.
-3. Run `codecrafters submit` to submit your solution to CodeCrafters. Test
-   output will be streamed to your terminal.
+# 💡 Engineering Challenges & Solutions
+The Problem: Designing a system that reliably triggers local functions based on non-deterministic LLM output.
+
+The Solution: I implemented a strongly-typed schema for tool definitions, ensuring that the model's intent is parsed into actionable, executable code within the local environment. This project demonstrates my focus on building reliable, extensible systems in an AI-first context.
+
+# 📂 Project Structure
+src/Program.cs: The core engine of the agent. This contains the primary orchestration logic, the agentic loop, and the tool-dispatching mechanism.
+src/Functions: The folder containing the encapsulated tools available for the LLM to use.
+
+your_program.sh: A lightweight wrapper for runtime execution, demonstrating command-line utility best practices.
