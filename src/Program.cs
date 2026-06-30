@@ -45,11 +45,6 @@ ChatCompletion response = client.CompleteChat(
     [new UserChatMessage(prompt)], options
 );
 
-if (response.Content == null || response.Content.Count == 0)
-{
-    throw new Exception("No choices in response");
-}
-
 // You can use print statements as follows for debugging, they'll be visible when running tests.
 Console.Error.WriteLine("Logs from your program will appear here!");
 
