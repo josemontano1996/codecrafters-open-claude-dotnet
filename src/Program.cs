@@ -32,7 +32,8 @@ var options = new ChatCompletionOptions
     Tools =
     {
         ReadFileFunction.CreateToolDefinition(),
-        WriteFileFunction.CreateToolDefinition()
+        WriteFileFunction.CreateToolDefinition(),
+        BashFunction.CreateToolDefinition()
     }
 };
 
@@ -91,6 +92,9 @@ while (!cts.Token.IsCancellationRequested)
                     break;
                 case WriteFileFunction.FnName:
                     toolResult = await WriteFileFunction.Execute(toolCall, functionArgs, ct: cts.Token);
+                    break;
+                case BashFunction.FnName:
+                    toolResult = await BashFunction.Execute(toolCall, functionArgs, ct: cts.Token);
                     break;
             }
 
