@@ -41,36 +41,48 @@ var client = new ChatClient(
     options: new OpenAIClientOptions { Endpoint = new Uri(baseUrl) }
 );
 
-ChatCompletion response = client.CompleteChat(
-    [new UserChatMessage(prompt)], options
-);
 
-if (response.ToolCalls.Count == 0 && (response.Content == null || response.Content.Count == 0))
-{
-    throw new Exception("No choices in response");
-}
+List<ChatMessage> chatHistory = [new UserChatMessage(prompt)];
 
 // You can use print statements as follows for debugging, they'll be visible when running tests.
 Console.Error.WriteLine("Logs from your program will appear here!");
 
-var toolCalls = response.ToolCalls;
 
-if (toolCalls.Count == 0)
+while (true)
 {
-     Console.WriteLine(response.Content[0].Text);
-     return;
-}
-
-
-foreach (var toolCall in toolCalls)
-{
-    var functionArgs = toolCall.FunctionArguments.ToString();
-
-    switch (toolCall.FunctionName)
+    ChatCompletion response = client.CompleteChat(
+        chatHistory, options
+    );
+    
+    chatHistory.Add(new AssistantChatMessage(response));
+    
+    if (response.ToolCalls.Count > 0)
     {
-        case ReadFileFunction.FnName:
-           var output =ReadFileFunction.Execute(functionArgs);
-           Console.WriteLine(output);
-           break;
+        var toolCalls = response.ToolCalls;
+
+        foreach (var toolCall in toolCalls)
+        {
+            var functionArgs = toolCall.FunctionArguments.ToString();
+
+            switch (toolCall.FunctionName)
+            {
+                case ReadFileFunction.FnName:
+                    var output =ReadFileFunction.Execute(functionArgs);
+                    chatHistory.Add(new ToolChatMessage(toolCall.Id, output));
+                    break;
+            }
+        }
     }
+    else
+    {
+        if (response.Content != null && response.Content.Count > 0)
+        {
+           Console.WriteLine(response.Content[0].Text);
+        }
+        
+        break;
+    }
+    
 }
+
+
