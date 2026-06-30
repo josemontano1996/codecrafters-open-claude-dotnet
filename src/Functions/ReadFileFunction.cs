@@ -9,12 +9,13 @@ public static class ReadFileFunction
 {
     public const string FnName = "ReadFile";
     private const string FnDescription = "Reads the contents of a file";
-    private const string FnFilePathArgumentName = "file_path";
     
     private class Arguments
     {
+        public const string FilePathArgumentName = "file_path";
+        
         [Description("The path to the file to read")]
-        [JsonPropertyName(FnFilePathArgumentName)]
+        [JsonPropertyName(FilePathArgumentName)]
         public string FilePath { get; init; } = string.Empty;
     }
     
@@ -26,14 +27,14 @@ public static class ReadFileFunction
             properties = new Dictionary<string, object>
             {
                 { 
-                    FnFilePathArgumentName, new
+                    Arguments.FilePathArgumentName, new
                     {
                         type = "string",
                         description = "The path to the file to read"
                     }
                 }
             },
-            required = new[] { FnFilePathArgumentName}
+            required = new[] { Arguments.FilePathArgumentName }
         });
         
         return ChatTool.CreateFunctionTool(
@@ -52,7 +53,7 @@ public static class ReadFileFunction
             
             if (args == null || string.IsNullOrWhiteSpace(args.FilePath))
             {
-                return $"Error: The '{FnFilePathArgumentName}' argument was missing or empty.";
+                return $"Error: The '{Arguments.FilePathArgumentName}' argument was missing or empty.";
             }
 
             // 2. Attempt the operation
