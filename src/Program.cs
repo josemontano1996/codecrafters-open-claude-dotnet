@@ -31,7 +31,8 @@ var options = new ChatCompletionOptions
 {
     Tools =
     {
-        ReadFileFunction.CreateToolDefinition()
+        ReadFileFunction.CreateToolDefinition(),
+        WriteFileFunction.CreateToolDefinition()
     }
 };
 
@@ -44,14 +45,22 @@ var client = new ChatClient(
 
 List<ChatMessage> chatHistory = [new UserChatMessage(prompt)];
 
+using var cts = new CancellationTokenSource();
+Console.CancelKeyPress += (sender, e) =>
+{
+    e.Cancel = true; // Prevent instant hard crash
+    cts.Cancel();
+    Console.WriteLine("\nCancellation requested...");
+};
+
 // You can use print statements as follows for debugging, they'll be visible when running tests.
 Console.Error.WriteLine("Logs from your program will appear here!");
 
 
-while (true)
+while (!cts.Token.IsCancellationRequested)
 {
-    ChatCompletion response = client.CompleteChat(
-        chatHistory, options
+    ChatCompletion response = await client.CompleteChatAsync(
+        chatHistory, options, cancellationToken: cts.Token
     );
     
     chatHistory.Add(new AssistantChatMessage(response));
@@ -73,12 +82,21 @@ while (true)
         {
             var functionArgs = toolCall.FunctionArguments.ToString();
 
+            ToolChatMessage? toolResult = null;
+            
             switch (toolCall.FunctionName)
             {
                 case ReadFileFunction.FnName:
-                    var output =ReadFileFunction.Execute(functionArgs);
-                    chatHistory.Add(new ToolChatMessage(toolCall.Id, output));
+                     toolResult = await ReadFileFunction.Execute(toolCall, functionArgs, ct: cts.Token);
                     break;
+                case WriteFileFunction.FnName:
+                    toolResult = await WriteFileFunction.Execute(toolCall, functionArgs, ct: cts.Token);
+                    break;
+            }
+
+            if (toolResult != null)
+            {
+                chatHistory.Add(toolResult);
             }
         }
     }

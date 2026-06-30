@@ -44,7 +44,7 @@ public static class ReadFileFunction
         );
     }
 
-    public static string Execute(string functionArgs)
+    public static async Task<ToolChatMessage> Execute(ChatToolCall toolCall, string functionArgs, CancellationToken ct)
     {
         try
         {
@@ -53,28 +53,16 @@ public static class ReadFileFunction
             
             if (args == null || string.IsNullOrWhiteSpace(args.FilePath))
             {
-                return $"Error: The '{Arguments.FilePathArgumentName}' argument was missing or empty.";
+                return new ToolChatMessage(toolCall.Id, $"Error: The '{Arguments.FilePathArgumentName}' argument was missing or empty.");
             }
 
             // 2. Attempt the operation
-            return File.ReadAllText(args.FilePath);
-        }
-        catch (JsonException)
-        {
-            return "Error: The model provided malformed or unparseable JSON arguments.";
-        }
-        catch (FileNotFoundException)
-        {
-            return "Error: The requested file could not be found. Please verify the path.";
-        }
-        catch (UnauthorizedAccessException)
-        {
-            return "Error: System denied permission to read this file.";
+            return new ToolChatMessage(toolCall.Id, await File.ReadAllTextAsync(args.FilePath, ct));
         }
         catch (Exception ex)
         {
-            // Fallback for any other weird IO/System anomalies
-            return $"Error reading file: {ex.Message}";
+            return new ToolChatMessage(toolCall.Id, $"Error reading file: {ex.Message}");
+
         }
     }
 }
